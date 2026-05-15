@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Harga Jual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white rounded-3xl shadow-2xl p-6 w-full max-w-xl">
+    <h1 class="text-3xl font-bold text-center mb-2">
+      Kalkulator Harga Jual
+    </h1>
+
+    <p class="text-center text-gray-500 mb-6">
+      Hitung harga jual ideal agar tetap profit.
+    </p>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">HPP Produk</label>
+        <input type="number" id="hpp" class="input" placeholder="0">
+      </div>
+
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">Biaya Packing</label>
+        <input type="number" id="packing" class="input" placeholder="0">
+      </div>
+
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">Biaya Admin Marketplace (%)</label>
+        <input type="number" id="admin" class="input" placeholder="0">
+      </div>
+
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">Biaya Affiliate (%)</label>
+        <input type="number" id="affiliate" class="input" placeholder="0">
+      </div>
+
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">Biaya Iklan (%)</label>
+        <input type="number" id="iklan" class="input" placeholder="0">
+      </div>
+
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">Target Profit (%)</label>
+        <input type="number" id="profit" class="input" placeholder="0">
+      </div>
+    </div>
+
+    <div id="warning" class="hidden mt-5 bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded-xl text-sm">
+      Total persentase biaya dan profit tidak boleh lebih dari atau sama dengan 100%.
+    </div>
+
+    <div class="mt-8 bg-green-50 rounded-2xl p-5 border border-green-200 space-y-5">
+      <div>
+        <p class="text-gray-600 text-sm">Total Modal</p>
+        <p id="totalModal" class="text-xl font-semibold">Rp0</p>
+      </div>
+
+      <div>
+        <p class="text-gray-600 text-sm">Harga Jual Ideal</p>
+        <p id="hargaJual" class="text-4xl font-bold text-green-600 break-words">
+          Rp0
+        </p>
+      </div>
+
+      <div>
+        <p class="text-gray-600 text-sm">Estimasi Profit Bersih</p>
+        <p id="keuntungan" class="text-2xl font-bold text-blue-600">
+          Rp0
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6 text-sm text-gray-500 leading-relaxed">
+      Rumus otomatis menghitung harga jual setelah dipotong biaya admin,
+      affiliate, dan iklan sehingga target profit tetap tercapai.
+    </div>
+  </div>
+
+  <style>
+    .input {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 12px 16px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+    }
+  </style>
+
+  <script>
+    const inputs = document.querySelectorAll('input');
+
+    inputs.forEach(input => {
+      input.addEventListener('input', hitungHargaJual);
+    });
+
+    function getValue(id) {
+      return Number(document.getElementById(id).value) || 0;
+    }
+
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+      }).format(angka || 0);
+    }
+
+    function hitungHargaJual() {
+      const hpp = getValue('hpp');
+      const packing = getValue('packing');
+      const admin = getValue('admin');
+      const affiliate = getValue('affiliate');
+      const iklan = getValue('iklan');
+      const profit = getValue('profit');
+
+      const totalModal = hpp + packing;
+      const totalPersentase = admin + affiliate + iklan + profit;
+
+      let hargaJual = 0;
+      let keuntungan = 0;
+
+      const warning = document.getElementById('warning');
+
+      if (totalPersentase >= 100) {
+        warning.classList.remove('hidden');
+      } else {
+        warning.classList.add('hidden');
+
+        hargaJual = Math.ceil(
+          totalModal / (1 - totalPersentase / 100)
+        );
+
+        keuntungan = Math.round(
+          hargaJual -
+          totalModal -
+          (hargaJual * admin / 100) -
+          (hargaJual * affiliate / 100) -
+          (hargaJual * iklan / 100)
+        );
+      }
+
+      document.getElementById('totalModal').innerText = formatRupiah(totalModal);
+      document.getElementById('hargaJual').innerText = formatRupiah(hargaJual);
+      document.getElementById('keuntungan').innerText = formatRupiah(keuntungan);
+    }
+
+    // Test awal
+    hitungHargaJual();
+  </script>
+
+</body>
+</html>
